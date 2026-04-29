@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DLC Mortgage Quiz</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: transparent;
+  color: #ffffff;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.prog-wrap { width: 100%; max-width: 600px; margin: 0 auto 40px; }
+.prog-bar { 
+  height: 3px; 
+  background: rgba(255,255,255,.14); 
+  border-radius: 2px; 
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #24C4F0, #0FA8D6);
+  border-radius: 2px;
+  transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+.prog-label {
+  font-size: 11px;
+  color: rgba(255,255,255,.72);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.pg { 
+  display: none; 
+  width: 100%; 
+  max-width: 600px;
+  margin: 0 auto;
+  animation: slideIn 0.3s ease;
+}
+.pg.active { display: block; }
+@keyframes slideIn { 
+  from { opacity:0; transform:translateY(15px); } 
+  to { opacity:1; transform:translateY(0); } 
+}
+
+.card {
+  background: rgba(15, 35, 56, 0.95);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 20px;
+  padding: 40px 32px;
+  box-shadow: 0 4px 20px rgba(0,0,0,.3);
+}
+
+.eye { 
+  font-size: 10px; 
+  font-weight: 600; 
+  letter-spacing: 0.12em; 
+  text-transform: uppercase; 
+  color: #24C4F0; 
+  margin-bottom: 16px; 
+}
+.qtitle { 
+  font-size: clamp(26px, 5vw, 36px); 
+  font-weight: 800; 
+  line-height: 1.2; 
+  margin-bottom: 12px; 
+  letter-spacing: -0.02em; 
+}
+.qsub { 
+  font-size: 15px; 
+  color: rgba(255,255,255,.72); 
+  line-height: 1.6; 
+  margin-bottom: 32px; 
+}
+
+.opts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 32px; }
+.opt {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 12px;
+  padding: 18px 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.opt:hover { 
+  border-color: #24C4F0; 
+  background: rgba(36,196,240,.08); 
+  transform: translateY(-1px);
+}
+.opt.selected { 
+  border-color: #24C4F0; 
+  background: rgba(36,196,240,.12); 
+}
+.opt-dot {
+  width: 20px; 
+  height: 20px; 
+  border: 2px solid rgba(255,255,255,.22);
+  border-radius: 50%; 
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.opt.selected .opt-dot { 
+  background: #24C4F0; 
+  border-color: #24C4F0; 
+}
+.opt.selected .opt-dot::after { 
+  content: ''; 
+  width: 8px; 
+  height: 8px; 
+  background: white; 
+  border-radius: 50%; 
+}
+.opt-body { flex: 1; }
+.opt-title { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+.opt-desc { font-size: 13px; color: rgba(255,255,255,.55); }
+
+.slider-wrap { margin-bottom: 32px; }
+.slider-val { 
+  font-size: 48px; 
+  font-weight: 800; 
+  color: #24C4F0; 
+  letter-spacing: -0.02em; 
+  margin-bottom: 20px; 
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+input[type=range] { 
+  -webkit-appearance: none; 
+  width: 100%; 
+  height: 3px; 
+  background: rgba(255,255,255,.14); 
+  outline: none; 
+  border-radius: 2px; 
+  margin-bottom: 10px; 
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; 
+  width: 22px; 
+  height: 22px;
+  background: #24C4F0; 
+  border: 3px solid rgba(10,37,64,.8); 
+  border-radius: 50%; 
+  cursor: pointer;
+  box-shadow: 0 0 0 4px rgba(36,196,240,.15);
+  transition: all 0.2s;
+}
+input[type=range]::-webkit-slider-thumb:hover { 
+  box-shadow: 0 0 0 8px rgba(36,196,240,.2); 
+  transform: scale(1.1);
+}
+input[type=range]::-moz-range-thumb {
+  width: 22px; 
+  height: 22px;
+  background: #24C4F0; 
+  border: 3px solid rgba(10,37,64,.8); 
+  border-radius: 50%; 
+  cursor: pointer;
+  box-shadow: 0 0 0 4px rgba(36,196,240,.15);
+  transition: all 0.2s;
+}
+.slider-bounds { 
+  display: flex; 
+  justify-content: space-between; 
+  font-size: 12px; 
+  color: rgba(255,255,255,.55); 
+}
+
+.field-wrap { margin-bottom: 20px; }
+.field-label { 
+  font-size: 11px; 
+  font-weight: 600; 
+  letter-spacing: 0.08em; 
+  text-transform: uppercase; 
+  color: rgba(255,255,255,.72); 
+  margin-bottom: 8px; 
+  display: block; 
+}
+.field {
+  width: 100%;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 10px;
+  padding: 14px 16px;
+  color: #ffffff;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  outline: none;
+  transition: all 0.2s;
+}
+.field:focus { 
+  border-color: #24C4F0; 
+  box-shadow: 0 0 0 3px rgba(36,196,240,.1);
+}
+.field::placeholder { color: rgba(255,255,255,.55); }
+select.field {
+  cursor: pointer;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2324C4F0' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 40px;
+}
+select.field option {
+  background: #0A2540;
+  color: #ffffff;
+}
+
+.btn {
+  width: 100%;
+  padding: 16px 24px;
+  border-radius: 12px;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-primary {
+  background: #24C4F0;
+  color: #0A2540;
+}
+.btn-primary:hover {
+  background: #0FA8D6;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(36,196,240,.3);
+}
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+.btn-secondary {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,.14);
+  color: rgba(255,255,255,.72);
+  padding: 12px 20px;
+  font-size: 13px;
+  margin-top: 12px;
+}
+.btn-secondary:hover {
+  border-color: #24C4F0;
+  color: #24C4F0;
+}
+
+.alert {
+  background: rgba(251,235,143,.12);
+  border: 1px solid rgba(251,235,143,.3);
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 24px;
+  color: #FBEB8F;
+}
+
+.success { text-align: center; }
+.success-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 24px;
+  background: rgba(36,196,240,.15);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+}
+
+@media (max-width: 640px) {
+  body { padding: 12px; }
+  .card { padding: 32px 24px; }
+  .qtitle { font-size: 24px; }
+  .slider-val { font-size: 40px; }
+}
+</style>
+</head>
+<body>
+
+<div class="prog-wrap">
+  <div class="prog-bar"><div class="prog-fill" id="pFill" style="width:12.5%"></div></div>
+  <div class="prog-label" id="pLabel">Step 1 of 8</div>
+</div>
+
+<div class="pg active" id="step1">
+  <div class="card">
+    <div class="eye">Getting started</div>
+    <h1 class="qtitle">What brings you here?</h1>
+    <p class="qsub">Your goal shapes the questions that follow.</p>
+    <div class="opts">
+      <div class="opt" onclick="pickGoal('purchase',this)">
+        <div class="opt-dot"></div>
+        <div class="opt-body">
+          <div class="opt-title">Buy a home</div>
+          <div class="opt-desc">First purchase or moving up</div>
+        </div>
+      </div>
+      <div class="opt" onclick="pickGoal('refinance',this)">
+        <div class="opt-dot"></div>
+        <div class="opt-body">
+          <div class="opt-title">Refinance</div>
+          <div class="opt-desc">Access equity or consolidate debt</div>
+        </div>
+      </div>
+      <div class="opt" onclick="pickGoal('renewal',this)">
+        <div class="opt-dot"></div>
+        <div class="opt-body">
+          <div class="opt-title">Renew my mortgage</div>
+          <div class="opt-desc">Coming up for renewal</div>
+        </div>
+      </div>
+      <div class="opt" onclick="pickGoal('exploring',this)">
+        <div class="opt-dot"></div>
+        <div class="opt-body">
+          <div class="opt-title">Just exploring</div>
+          <div class="opt-desc">Curious what I qualify for</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="pg" id="step2">
+  <div class="card">
+    <div class="eye">Step 2 of 8</div>
+    <h1 class="qtitle">What's your timeline?</h1>
+    <p class="qsub">Helps us prioritize your path forward.</p>
+    <div class="opts">
+      <div class="opt" onclick="pickTimeline('asap',this)">
+        <div class="opt-dot"></div>
+        <div class="opt-body">
+          <div class="opt-title">ASAP — offer in hand or closing soon</div>
+        </div>
+      </div>
+      <div class="opt" onclick="pickTimeline('1-3',this)">
+        <div class="opt-dot"></div>
+        <div class="opt-body">
+          <div class="opt-title">1–3 months</div>
+        </div>
+      </div>
+      <div class="opt" onclick="pickTimeline('3-6',this)">
+        <div class="opt-dot"></div>
+        <div class="opt-body">
+          <div class="opt-title">3–6 months</div>
+        </div>
+      </div>
+      <div class="opt" onclick="pickTimeline('6+',this)">
+        <div class="opt-dot"></div>
+        <div class="opt-body">
+          <div class="opt-title">6+ months out</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn-secondary" onclick="back()">← Back</button>
+  </div>
+</div>
+
+<div class="pg" id="step3">
+  <div class="card">
+    <div class="eye">Step 3 of 8</div>
+    <h1 class="qtitle">Where is the property?</h1>
+    <p class="qsub">Province affects calculations and available programs.</p>
+    <div class="field-wrap">
+      <label class="field-label">Province / Territory</label>
+      <select class="field" id="province">
+        <option value="">Select your province...</option>
+        <option value="BC">British Columbia</option>
+        <option value="AB">Alberta</option>
+        <option value="ON">Ontario</option>
+        <option value="QC">Quebec</option>
+        <option value="MB">Manitoba</option>
+        <option value="SK">Saskatchewan</option>
+        <option value="NS">Nova Scotia</option>
+        <option value="NB">New Brunswick</option>
+        <option value="NL">Newfoundland & Labrador</option>
+        <option value="PE">Prince Edward Island</option>
+        <option value="NT">Northwest Territories</option>
+        <option value="NU">Nunavut</option>
+        <option value="YT">Yukon</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" id="step3Btn" onclick="goStep4()" disabled>Continue →</button>
+    <button class="btn-secondary" onclick="back()">← Back</button>
+  </div>
+</div>
+
+<div class="pg" id="step4">
+  <div class="card">
+    <div class="eye">Step 4 of 8</div>
+    <h1 class="qtitle" id="step4Title">What's your budget?</h1>
+    <p class="qsub" id="step4Sub">Ballpark is fine — you can refine later.</p>
+    <div class="slider-wrap">
+      <div class="slider-val" id="priceDisplay">$500,000</div>
+      <input type="range" id="priceSlider" min="150000" max="2000000" step="25000" value="500000" oninput="updatePrice(this.value)">
+      <div class="slider-bounds"><span>$150K</span><span>$2M</span></div>
+    </div>
+    <button class="btn btn-primary" onclick="goStep5()">Continue →</button>
+    <button class="btn-secondary" onclick="back()">← Back</button>
+  </div>
+</div>
+
+<div class="pg" id="step5">
+  <div class="card">
+    <div class="eye">Step 5 of 8</div>
+    <h1 class="qtitle" id="step5Title">Down payment ready?</h1>
+    <p class="qsub" id="step5Sub">Include savings, gifts, RRSP, and FHSA withdrawals.</p>
+    <div class="slider-wrap">
+      <div class="slider-val" id="dpDisplay">$50,000</div>
+      <input type="range" id="dpSlider" min="0" max="500000" step="5000" value="50000" oninput="updateDP(this.value)">
+      <div class="slider-bounds"><span>$0</span><span id="dpMax">$500K</span></div>
+    </div>
+    <div class="alert" id="dpAlert" style="display:none"></div>
+    <button class="btn btn-primary" id="step5Btn" onclick="goStep6()">Continue →</button>
+    <button class="btn-secondary" onclick="back()">← Back</button>
+  </div>
+</div>
+
+<div class="pg" id="step6">
+  <div class="card">
+    <div class="eye">Step 6 of 8</div>
+    <h1 class="qtitle">What's your household income?</h1>
+    <p class="qsub">Combined gross annual income before taxes.</p>
+    <div class="slider-wrap">
+      <div class="slider-val" id="incomeDisplay">$80,000</div>
+      <input type="range" id="incomeSlider" min="25000" max="500000" step="5000" value="80000" oninput="updateIncome(this.value)">
+      <div class="slider-bounds"><span>$25K</span><span>$500K+</span></div>
+    </div>
+    <button class="btn btn-primary" onclick="goStep7()">Continue →</button>
+    <button class="btn-secondary" onclick="back()">← Back</button>
+  </div>
+</div>
+
+<div class="pg" id="step7">
+  <div class="card">
+    <div class="eye">Step 7 of 8</div>
+    <h1 class="qtitle">Employment & credit</h1>
+    <p class="qsub">Helps us show you the right lender options.</p>
+    
+    <div class="field-wrap">
+      <label class="field-label">Employment type</label>
+      <select class="field" id="employment">
+        <option value="">Select...</option>
+        <option value="salaried">Salaried / hourly</option>
+        <option value="self">Self-employed</option>
+        <option value="new_canada">New to Canada</option>
+        <option value="retired">Retired</option>
+      </select>
+    </div>
+
+    <div class="field-wrap">
+      <label class="field-label">Credit score range</label>
+      <select class="field" id="credit">
+        <option value="">Select...</option>
+        <option value="excellent">Excellent (720+)</option>
+        <option value="good">Good (680-719)</option>
+        <option value="fair">Fair (620-679)</option>
+        <option value="building">Building credit (&lt;620)</option>
+        <option value="unknown">Not sure</option>
+      </select>
+    </div>
+
+    <button class="btn btn-primary" id="step7Btn" onclick="goStep8()" disabled>Continue →</button>
+    <button class="btn-secondary" onclick="back()">← Back</button>
+  </div>
+</div>
+
+<div class="pg" id="step8">
+  <div class="card">
+    <div class="eye">Final step</div>
+    <h1 class="qtitle">Get your personalized results</h1>
+    <p class="qsub">We'll text you a rate estimate within 10 minutes. No pressure, no obligation.</p>
+    
+    <div class="field-wrap">
+      <label class="field-label">First name *</label>
+      <input type="text" class="field" id="firstName" placeholder="Jane" required>
+    </div>
+
+    <div class="field-wrap">
+      <label class="field-label">Last name *</label>
+      <input type="text" class="field" id="lastName" placeholder="Smith" required>
+    </div>
+
+    <div class="field-wrap">
+      <label class="field-label">Email address *</label>
+      <input type="email" class="field" id="email" placeholder="jane@email.com" required>
+    </div>
+
+    <div class="field-wrap">
+      <label class="field-label">Phone number *</label>
+      <input type="tel" class="field" id="phone" placeholder="(604) 555-0123" required>
+    </div>
+
+    <div class="alert" id="submitAlert" style="display:none"></div>
+
+    <button class="btn btn-primary" id="submitBtn" onclick="submitQuiz()">Get My Rate →</button>
+    <button class="btn-secondary" onclick="back()">← Back</button>
+
+    <p style="font-size:12px;color:rgba(255,255,255,.55);text-align:center;margin-top:16px;line-height:1.6;">
+      By submitting, you consent to receive SMS and email. Unsubscribe anytime.
+    </p>
+  </div>
+</div>
+
+<div class="pg" id="success">
+  <div class="card success">
+    <div class="success-icon">✓</div>
+    <h1 class="qtitle">You're all set!</h1>
+    <p class="qsub">Check your phone for a text with your personalized rate estimate. A licensed expert will follow up within 24 hours.</p>
+    <button class="btn btn-primary" onclick="resetQuiz()">Start Over</button>
+  </div>
+</div>
+
+<script>
+function getParam(name) {
+  var params = new URLSearchParams(window.location.search);
+  return params.get(name);
+}
+
+var GHL_FORM_URL = getParam('ghl_url') || '';
+var data = {
+  goal: '', timeline: '', province: '', price: 500000, downPayment: 50000,
+  income: 80000, employment: '', credit: '', firstName: '', lastName: '', 
+  email: '', phone: ''
+};
+var currentStep = 1;
+var navHistory = [];
+
+function goStep(n) {
+  navHistory.push(currentStep);
+  currentStep = n;
+  showStep(n);
+  updateProgress();
+}
+
+function back() {
+  if (navHistory.length > 0) {
+    currentStep = navHistory.pop();
+    showStep(currentStep);
+    updateProgress();
+  }
+}
+
+function showStep(n) {
+  document.querySelectorAll('.pg').forEach(function(pg) {
+    pg.classList.remove('active');
+  });
+  var step = document.getElementById('step' + n);
+  if (step) step.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function updateProgress() {
+  var pct = Math.round((currentStep / 8) * 100);
+  document.getElementById('pFill').style.width = pct + '%';
+  document.getElementById('pLabel').textContent = 'Step ' + currentStep + ' of 8';
+}
+
+function pickGoal(goal, el) {
+  data.goal = goal;
+  selectOpt(el);
+  setTimeout(function() { goStep(2); }, 200);
+}
+
+function pickTimeline(timeline, el) {
+  data.timeline = timeline;
+  selectOpt(el);
+  setTimeout(function() { goStep(3); }, 200);
+}
+
+document.getElementById('province').addEventListener('change', function() {
+  data.province = this.value;
+  document.getElementById('step3Btn').disabled = !this.value;
+});
+
+function goStep4() {
+  if (data.goal === 'refinance') {
+    document.getElementById('step4Title').textContent = "What's your home worth?";
+    document.getElementById('step4Sub').textContent = "Current estimated market value.";
+  } else if (data.goal === 'renewal') {
+    document.getElementById('step4Title').textContent = "What's your home worth?";
+    document.getElementById('step4Sub').textContent = "Current estimated value.";
+  } else {
+    document.getElementById('step4Title').textContent = "What's your budget?";
+    document.getElementById('step4Sub').textContent = "Ballpark is fine — you can refine later.";
+  }
+  goStep(4);
+}
+
+function updatePrice(val) {
+  data.price = parseInt(val);
+  document.getElementById('priceDisplay').textContent = fmt(data.price);
+}
+
+function goStep5() {
+  if (data.goal === 'renewal') {
+    goStep(6);
+    return;
+  }
+
+  if (data.goal === 'refinance') {
+    document.getElementById('step5Title').textContent = "Current mortgage balance?";
+    document.getElementById('step5Sub').textContent = "Approximate balance remaining.";
+  } else {
+    document.getElementById('step5Title').textContent = "Down payment ready?";
+    document.getElementById('step5Sub').textContent = "Include savings, gifts, RRSP, and FHSA withdrawals.";
+  }
+
+  document.getElementById('dpSlider').max = data.price;
+  document.getElementById('dpMax').textContent = fmtShort(data.price);
+  
+  goStep(5);
+  validateDP();
+}
+
+function updateDP(val) {
+  data.downPayment = parseInt(val);
+  document.getElementById('dpDisplay').textContent = fmt(data.downPayment);
+  validateDP();
+}
+
+function validateDP() {
+  if (data.goal === 'refinance' || data.goal === 'renewal') {
+    document.getElementById('step5Btn').disabled = false;
+    return;
+  }
+
+  var minDP = data.price >= 1500000 ? data.price * 0.2 : 
+              data.price > 500000 ? 25000 + (data.price - 500000) * 0.1 : 
+              data.price * 0.05;
+  
+  var alert = document.getElementById('dpAlert');
+  var btn = document.getElementById('step5Btn');
+
+  if (data.downPayment < minDP) {
+    alert.style.display = 'block';
+    alert.textContent = 'Minimum down payment for ' + fmtShort(data.price) + ' is ' + fmtShort(minDP) + ' (' + (minDP/data.price*100).toFixed(1) + '%). Please increase to continue.';
+    btn.disabled = true;
+  } else {
+    alert.style.display = 'none';
+    btn.disabled = false;
+  }
+}
+
+function goStep6() { goStep(6); }
+
+function updateIncome(val) {
+  data.income = parseInt(val);
+  document.getElementById('incomeDisplay').textContent = fmt(data.income);
+}
+
+function goStep7() { goStep(7); }
+
+document.getElementById('employment').addEventListener('change', checkStep7);
+document.getElementById('credit').addEventListener('change', checkStep7);
+
+function checkStep7() {
+  var emp = document.getElementById('employment').value;
+  var cred = document.getElementById('credit').value;
+  document.getElementById('step7Btn').disabled = !(emp && cred);
+  
+  if (emp) data.employment = emp;
+  if (cred) data.credit = cred;
+}
+
+function goStep8() { goStep(8); }
+
+function submitQuiz() {
+  data.firstName = document.getElementById('firstName').value.trim();
+  data.lastName = document.getElementById('lastName').value.trim();
+  data.email = document.getElementById('email').value.trim();
+  data.phone = document.getElementById('phone').value.trim();
+
+  var alert = document.getElementById('submitAlert');
+  var btn = document.getElementById('submitBtn');
+
+  if (!data.firstName || !data.lastName) {
+    alert.style.display = 'block';
+    alert.textContent = 'Please enter your full name.';
+    return;
+  }
+  if (!data.email || !data.email.includes('@')) {
+    alert.style.display = 'block';
+    alert.textContent = 'Please enter a valid email address.';
+    return;
+  }
+  if (!data.phone) {
+    alert.style.display = 'block';
+    alert.textContent = 'Please enter your phone number.';
+    return;
+  }
+
+  if (!GHL_FORM_URL) {
+    alert.style.display = 'block';
+    alert.textContent = 'Configuration error: Form URL not provided. Please contact support.';
+    return;
+  }
+
+  alert.style.display = 'none';
+  btn.disabled = true;
+  btn.textContent = 'Submitting...';
+
+  var formData = new FormData();
+  formData.append('firstName', data.firstName);
+  formData.append('lastName', data.lastName);
+  formData.append('email', data.email);
+  formData.append('phone', data.phone);
+  formData.append('goal', data.goal);
+  formData.append('timeline', data.timeline);
+  formData.append('province', data.province);
+  formData.append('price', data.price);
+  formData.append('downPayment', data.downPayment);
+  formData.append('income', data.income);
+  formData.append('employment', data.employment);
+  formData.append('credit', data.credit);
+
+  fetch(GHL_FORM_URL, {
+    method: 'POST',
+    body: formData
+  })
+  .then(function() {
+    document.getElementById('success').classList.add('active');
+    document.getElementById('step8').classList.remove('active');
+  })
+  .catch(function(err) {
+    alert.style.display = 'block';
+    alert.textContent = 'Something went wrong. Please try again or call us directly.';
+    btn.disabled = false;
+    btn.textContent = 'Get My Rate →';
+  });
+}
+
+function resetQuiz() {
+  data = {
+    goal: '', timeline: '', province: '', price: 500000, downPayment: 50000, 
+    income: 80000, employment: '', credit: '', firstName: '', lastName: '', 
+    email: '', phone: ''
+  };
+  currentStep = 1;
+  navHistory = [];
+  
+  document.querySelectorAll('.opt').forEach(function(o) { o.classList.remove('selected'); });
+  document.getElementById('province').value = '';
+  document.getElementById('employment').value = '';
+  document.getElementById('credit').value = '';
+  document.getElementById('firstName').value = '';
+  document.getElementById('lastName').value = '';
+  document.getElementById('email').value = '';
+  document.getElementById('phone').value = '';
+  
+  showStep(1);
+  updateProgress();
+}
+
+function selectOpt(el) {
+  var parent = el.parentElement;
+  parent.querySelectorAll('.opt').forEach(function(o) {
+    o.classList.remove('selected');
+  });
+  el.classList.add('selected');
+}
+
+function fmt(n) {
+  return '$' + Math.round(n).toLocaleString('en-CA');
+}
+
+function fmtShort(n) {
+  return n >= 1000000 ? '$' + (n/1e6).toFixed(2).replace(/\.?0+$/, '') + 'M' : 
+         n >= 1000 ? '$' + Math.round(n/1000) + 'K' : 
+         '$' + Math.round(n);
+}
+</script>
+
+</body>
+</html>
